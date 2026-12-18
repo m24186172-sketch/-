@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مصحف التسميع</title>
 <meta name="claude:search" content="مصحف المدينة النبوية بخط مجمع الملك فهد، صفحة صفحة بنفس ترتيب الطبعة، مع التفسير الميسر بجانب الآيات. فيه وضع تسميع تختفي فيه الكلمات، وتفتح المايك وتقرأ فتظهر الكلمات كلمة كلمة مع تلاوتك. يشبه تطبيقات تسميع وحفظ القرآن.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مصحف التسميع">
+<meta name="theme-color" content="#11473b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -139,6 +143,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;max-width:92vw;text-align:center;display:none}
 .toast.show{display:block;animation:rv .25s}
+.hi{position:fixed;inset:0;z-index:60;background:rgba(10,30,25,.55);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px}
+.hi.open{display:grid}
+.hi .card{background:var(--paper);border-radius:22px;padding:26px 22px 20px;width:min(380px,100%);text-align:center;outline:3px double var(--gold);outline-offset:-9px}
+.hi h2{font:700 30px/1.2 Amiri,serif;color:var(--green2);margin:4px 0 6px}
+.hi p{margin:0 0 18px;color:var(--mute);font-size:15px}
+.hi .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;border-radius:16px;background:var(--mic);color:#fff;font-size:18px;font-weight:700}
+.hi .go svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.hi .rd{width:100%;height:50px;margin-top:10px;border-radius:14px;border:1px solid var(--line);font-size:16px}
+.hi small{display:block;margin-top:14px;color:var(--mute);font-size:13px;line-height:1.7}
+.hi a{color:var(--green2);font-weight:700;word-break:break-all}
 .note{max-width:640px;margin:14px auto 0;text-align:center;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -190,6 +204,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="tabs"><button id="tbS" class="on">السور</button><button id="tbJ">الأجزاء</button></div>
     <div class="find"><input id="q" type="search" placeholder="ابحث عن سورة" autocomplete="off"><input id="pg" type="number" min="1" max="604" placeholder="صفحة" inputmode="numeric"></div>
     <div class="list" id="list"></div>
+  </div>
+</div>
+<div class="hi" id="hi" role="dialog" aria-label="البداية">
+  <div class="card">
+    <h2>مصحف التسميع</h2>
+    <p>اضغط «ابدأ التسميع» وافتح المايك، وتظهر الكلمات مع تلاوتك</p>
+    <button class="go" id="hiGo"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>ابدأ التسميع</button>
+    <button class="rd" id="hiRead">قراءة وتفسير</button>
+    <small id="hiNote">أول مرة بس يسألك الجهاز عن المايك: اضغط «سماح»، وبعدها ما يسألك.</small>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -324,6 +347,15 @@ function feed(id,text,final){
 /* ---------- المايك ---------- */
 let dict=null,native=null,listening=false,wantListen=false,segId=0,engine='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const UA=navigator.userAgent;
+const APPLE=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)||(/Safari/.test(UA)&&!/Chrome|Chromium|Edg|CriOS|FxiOS|Android/.test(UA));
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const PAGES_URL='https://m24186172-sketch.github.io/-/mushaf/';
+/* أجهزة أبل داخل Claude: Claude ما يعطي المايك هنا، فنوجّه للنسخة المستقلة */
+function appleLink(){
+  $('hiNote').innerHTML='على أجهزة أبل المايك ما يشتغل داخل Claude. افتح هالرابط في سفاري (وتقدر تضيفه للشاشة الرئيسية كأنه تطبيق):<br><a dir="ltr" href="'+PAGES_URL+'" target="_blank" rel="noopener">'+PAGES_URL+'</a>';
+  $('hi').classList.add('open');
+}
 if(window.claude&&window.claude.use){
   window.claude.use('dictation').then(d=>{
     if(!d)return;dict=d;
@@ -341,6 +373,7 @@ function setMic(on){
   else if(!wantListen)status('المايك مقفل');
 }
 function micErr(code){
+  if(IN_CLAUDE&&APPLE&&/not|unavailable|allowed/.test(code)){wantListen=false;setMic(false);appleLink();return}
   const m={not_granted:'ما سمحت للمايك. فعّله من إعدادات المتصفح',dismissed:'سكّرت طلب المايك، اضغط مرة ثانية',unavailable:'التعرف على الصوت العربي غير متاح هنا',rate_limited:'المايك مشغول، جرّب بعد شوي','not-allowed':'المايك ممنوع هنا. افتح الصفحة في متصفح سفاري أو كروم مباشرة','service-not-allowed':'المايك ممنوع هنا. افتح الصفحة في متصفح سفاري أو كروم مباشرة',network:'يحتاج إنترنت للتعرف على الصوت','audio-capture':'ما لقيت مايك في الجهاز'};
   toast(m[code]||'صار خطأ في المايك ('+code+')',4200);status('المايك مقفل');
 }
@@ -357,15 +390,17 @@ function startMic(){
       const base='n'+(segId++)+'_';
       native.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];feed(base+i,r[0].transcript,r.isFinal)}};
       native.onstart=()=>setMic(true);
-      native.onerror=ev=>{if(ev.error==='no-speech'||ev.error==='aborted')return;wantListen=false;micErr(ev.error)};
+      const restart=native._r=!!startMic.restarting;
+      native.onerror=ev=>{if(ev.error==='no-speech'||ev.error==='aborted')return;wantListen=false;if(restart){setMic(false);status('اضغط المايك وكمّل');return}micErr(ev.error)};
       native.onend=()=>{
-        if(wantListen){try{startMic()}catch(e){wantListen=false;setMic(false)}}
+        if(wantListen){startMic.restarting=true;try{startMic()}catch(e){wantListen=false;setMic(false)}startMic.restarting=false}
         else setMic(false);
       };
       native.start();engine='native';return;
     }catch(e){wantListen=false;micErr('not-allowed');return}
   }
   wantListen=false;
+  if(IN_CLAUDE&&APPLE){appleLink();return}
   toast('متصفحك ما يدعم المايك هنا. افتح الصفحة في سفاري أو كروم، أو استعمل زر التلميح',4500);
 }
 function stopMic(){
@@ -375,6 +410,14 @@ function stopMic(){
   setMic(false);
 }
 $('micB').onclick=()=>{if(listening||wantListen)stopMic();else startMic()};
+/* شاشة البداية: ضغطة وحدة تفتح المايك (المتصفحات ما تسمح بالمايك بدون ضغطة) */
+$('hiGo').onclick=()=>{
+  if(IN_CLAUDE&&APPLE&&!dict){appleLink();return}
+  $('hi').classList.remove('open');setMode('hide');startMic();
+};
+$('hiRead').onclick=()=>{$('hi').classList.remove('open');setMode('read')};
+if(IN_CLAUDE&&APPLE)$('hiNote').innerHTML='على أجهزة أبل المايك ما يشتغل داخل Claude، للتسميع بالمايك افتح:<br><a dir="ltr" href="'+PAGES_URL+'" target="_blank" rel="noopener">'+PAGES_URL+'</a>';
+$('hi').classList.add('open');
 
 /* ---------- رسم الصفحة ---------- */
 function surahOfPage(pd){for(const l of pd.l)for(const t of l)if(t[0]<=2)return t[2];for(const l of pd.l)for(const t of l)if(t[0]>=3)return t[2];return 1}

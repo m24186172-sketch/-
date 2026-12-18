@@ -20,7 +20,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fail++};
   const hidden=()=>pg.evaluate(()=>document.querySelectorAll('.w.h').length);
   const total=await hidden();
   ok(total===29,'الفاتحة: كل الكلمات مخفية ('+total+')');
-  await pg.click('#micB');await pg.waitForTimeout(100);
+  ok(await pg.isVisible('#hi'),'شاشة البداية ظاهرة');await pg.click('#hiGo');await pg.waitForTimeout(100);
   ok(await pg.evaluate(()=>document.getElementById('micB').classList.contains('on')),'المايك اشتغل');
   await pg.evaluate(()=>__say(0,'بسم الله الرحمن',false));
   ok(await hidden()===total-3,'جزئي: انكشف «بسم الله الرحمن»');

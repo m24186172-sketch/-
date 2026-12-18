@@ -14,12 +14,12 @@ for(const part of spec.split(',')){const [a,b]=part.split('-').map(Number);for(l
   const pg=await ctx.newPage();pg.on('pageerror',e=>console.log('PAGEERR',e.message));
   if(FD)await pg.route(/cdn\.jsdelivr\.net/,r=>r.fulfill({path:FD+'/'+r.request().url().split('/').pop(),contentType:'font/woff2'}));
   await pg.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
-  await pg.goto(URL);await pg.waitForTimeout(1200);await pg.click('#micB');
+  await pg.goto(URL);await pg.waitForTimeout(1200);
   let bad=0;
   for(const p of pages){
     await pg.evaluate(p=>{localStorage.setItem('msh_page',p)},p);
     await pg.reload();await pg.waitForFunction(()=>document.querySelector('#ld').style.display==='none');
-    await pg.click('#micB');
+    await pg.click('#hiGo');
     await pg.evaluate(t=>__say(t),txt[p]);
     const left=await pg.evaluate(()=>[...document.querySelectorAll('.w.h')].length);
     const skip=await pg.evaluate(()=>document.querySelectorAll('.w.skip').length);
