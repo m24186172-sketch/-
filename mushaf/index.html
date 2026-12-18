@@ -227,9 +227,15 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 /* ---------- البيانات والخطوط ---------- */
 const chunks=new Map();
 function chunkOf(p){return Math.floor((p-1)/META.chunk)+1}
+/* البيانات: إما مضمّنة في الصفحة (نسخة الملف الواحد) أو ملفات بجانبها */
+function getJSON(name){
+  const el=document.getElementById('d-'+name);
+  if(el)return new Promise((ok,no)=>setTimeout(()=>{try{ok(JSON.parse(el.textContent))}catch(e){no(e)}},0));
+  return fetch('data/'+name+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+}
 function loadChunk(c){
   if(!chunks.has(c)){
-    const pr=fetch('data/c'+pad(c)+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+    const pr=getJSON('c'+pad(c));
     pr.catch(()=>chunks.delete(c));
     chunks.set(c,pr);
   }
@@ -593,7 +599,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeIdx()});
 
 /* ---------- البدء ---------- */
 setTaf(S.taf);
-fetch('data/meta.json').then(r=>r.json()).then(m=>{META=m;loadFont(0);go(S.page)}).catch(()=>{$('ld').textContent='ما قدرت أحمّل بيانات المصحف. تأكد من الإنترنت'});
+getJSON('meta').then(m=>{META=m;loadFont(0);go(S.page)}).catch(()=>{$('ld').textContent='ما قدرت أحمّل بيانات المصحف. تأكد من الإنترنت'});
 }
 </script>
 </body>
