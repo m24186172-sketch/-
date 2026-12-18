@@ -31,3 +31,7 @@ tests/full.test.js    ← يقرأ نص كل صفحة على المحاكي وي
 QCF_FONTS=<مجلد fonts-woff2 من الحزمة> node mushaf/tests/recite.test.js
 QCF_FONTS=... PAGES=1-604 node mushaf/tests/full.test.js
 ```
+
+## التوافق مع الأجهزة القديمة
+الصفحة مكتوبة عشان تشتغل من **iOS 11** فما فوق (والقراءة والتفسير كذلك). التسميع بالمايك يحتاج **iOS 14.5** فما فوق، لأن أبل ما أضافت التعرف على الصوت في سفاري قبلها.
+لا تستعمل: `light-dark()` و`color-mix()` و`inset` و`gap` في flex و`?.` و`??` و`overflow:clip`. وحط `-webkit-backdrop-filter` جنب `backdrop-filter`. `ResizeObserver` موجود مع بديل.
