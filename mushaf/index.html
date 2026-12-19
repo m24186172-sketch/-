@@ -374,6 +374,10 @@ function step(rec,i,end,final){
   return 1;
 }
 /* ---------- البحث في المصحف كله: يعرف وين تقرأ وينقلك ---------- */
+let hits=0,lastHit=0;
+/* «شغّال تسميع»: قلت ٣ كلمات صح على الأقل، وآخرها قبل أقل من ١٢ ثانية، وما بدأت من جديد ببسملة أو استعاذة */
+function engaged(){return hits>=3&&Date.now()-lastHit<12000&&!opened()}
+function opened(){const L=heard;for(const ph of SKIP)for(let i=0;i+2<=L.length;i++){let k=0;while(k<3&&i+k<L.length&&same(L[i+k],ph[k]))k++;if(k>=3||(k>=2&&ph[0]==='عوذ'))return true}return false}
 let IDX=null,lost=[],heard=[],jumping=false,keepConsumed=false,pendingStart=null,pendingFeed=null;
 function buildIdx(pages){
   const w=[],p=[],off=[];
@@ -430,12 +434,12 @@ function locate(){
         if(j+1<n){j++;q++;err++;sc-=LOC_PEN;lastErr=true;continue}                          // كلمة انسمعت غلط
         break;
       }
-      if(j===n&&!lastErr&&m>=2){const e=q-1,o=found.get(e);if(!o||o.sc<sc)found.set(e,{sc,i})}
+      if(j===n&&!lastErr&&m>=2){const e=q-1,o=found.get(e);if(!o||o.sc<sc)found.set(e,{sc,i,m})}
     }
    }
   }
   if(!found.size)return false;
-  let best=-1e9,be=-1,bi=0;found.forEach((v,e)=>{if(v.sc>best){best=v.sc;be=e;bi=v.i}});
+  let best=-1e9,be=-1,bi=0,bm=0;found.forEach((v,e)=>{if(v.sc>best){best=v.sc;be=e;bi=v.i;bm=v.m}});
   const here=IDX.off[S.page-1]+ptr-1;
   const h=found.get(here);if(h&&h.sc>=best-LOC_MG)return false; // مكانك الحالي قريب منه: لا تنقل
   // الكلمات المسموعة موجودة حولك في الصفحة؟ يعني المايك غلط بس، لا تنقل
@@ -451,11 +455,14 @@ function locate(){
     const cur=here+1;c.sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur));pick=c[0];
   }
   const page=IDX.p[pick];
+  /* وأنت في نص التسميع: الغلط غالباً لخبطة، مو إنك تبي مكان ثاني.
+     ما ننقلك بعيد (أكثر من صفحتين) إلا بجملة طويلة واضحة، وبعد ما تغلط كذا كلمة ورا بعض */
+  if(engaged()&&Math.abs(page-S.page)>2&&!(misses>=5&&bm>=7&&best>=45&&best-second>=10))return false;
   jumpTo(page,pick-IDX.off[page-1]+1);
   return true;
 }
 function jumpTo(page,k){
-  lost=[];heard=[];misses=0;
+  lost=[];heard=[];misses=0;hits=0;
   if(page===S.page&&words.length){setStart(k);return}
   jumping=true;keepConsumed=true;pendingStart=k;
   go(page).then(()=>{
@@ -474,6 +481,7 @@ function setStart(k){
 }
 function advance(j,skipped){
   misses=0;lost=[];
+  if(listening){hits+=j-ptr+1;lastHit=Date.now()}
   if(skipped)for(let k=ptr;k<j;k++)mistake(k,'skip');
   if(listening)dayAdd('w',j-ptr+1);
   for(let k=ptr;k<=j;k++)reveal(k,k<j&&skipped?'skip':'');

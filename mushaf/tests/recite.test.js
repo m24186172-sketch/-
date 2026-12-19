@@ -43,6 +43,11 @@ let fail=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fail++};
   await pg.evaluate(()=>__say(5,'الف لام',false));await pg.evaluate(()=>__say(5,'الف لام ميم ذلك الكتاب لا ريب فيه',true));
   ok(await pg.evaluate(()=>document.querySelectorAll('.w[data-k]:not(.h)').length===6),'الصفحة ٢: «الم ذلك الكتاب لا ريب فيه»');
   const tp=await pg.evaluate(()=>document.getElementById('tT').textContent);ok(/الآية ٢/.test(tp),'التفسير يتبع الآية: '+tp);
+  // لخبطة في البقرة («أولئك هم المؤمنون حقا» تشبه الأنفال): يبقى في البقرة ويعلّمها غلط
+  await pg.evaluate(()=>__say(20,'هدى للمتقين الذين يؤمنون بالغيب ويقيمون الصلاة ومما رزقناهم ينفقون والذين يؤمنون بما انزل اليك وما انزل من قبلك وبالاخرة هم يوقنون',true));
+  await pg.evaluate(()=>__say(21,'اولئك على هدى من ربهم واولئك هم المؤمنون حقا',true));
+  await pg.waitForTimeout(800);
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٢'),'لخبطة في البقرة ما تنقلك للأنفال');
   // يعرف وين تقرأ: من الفاتحة إلى الناس
   await pg.click('#nextB');await pg.waitForTimeout(300);
   await pg.evaluate(()=>{localStorage.setItem('msh_page','1')});await pg.reload();await pg.waitForTimeout(1500);
@@ -57,11 +62,16 @@ let fail=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fail++};
   await pg.evaluate(()=>__say(2,'اله الناس',true));
   const after=await pg.evaluate(()=>[...document.querySelectorAll('.w[data-k]:not(.h)')].map(e=>e.dataset.s+':'+e.dataset.a).join(' '));ok(/114:3 114:3$/.test(after),'يكمل بعد الانتقال: '+after.slice(-50));
   // داخل نفس السورة البعيدة: المائدة
-  await pg.evaluate(()=>__say(3,'يا ايها الذين امنوا اوفوا بالعقود',true));
+  // في نص التسميع: كلام يشبه آية بعيدة ما ينقلك (لخبطة)
+  await pg.evaluate(()=>__say(3,'يا ايها الذين امنوا اوفوا',true));
+  await pg.waitForTimeout(600);
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٦٠٤'),'في نص التسميع ما ينقلك لمكان بعيد بكم كلمة');
+  // تبدأ سورة جديدة بالبسملة: ينقلك
+  await pg.evaluate(()=>__say(30,'بسم الله الرحمن الرحيم يا ايها الذين امنوا اوفوا بالعقود',true));
   await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='١٠٦'),'«يا أيها الذين آمنوا أوفوا بالعقود» نقلت للمائدة ص ١٠٦');
   // المايك يسمع غلط: «عم يتساءلون عن النبأ» تنكتب «حملت النبي»
-  await pg.evaluate(()=>__say(4,'حملت النبي العظيم الذي',true));
+  await pg.evaluate(()=>__say(4,'بسم الله الرحمن الرحيم حملت النبي العظيم الذي',true));
   await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٥٨٢'),'«حملت النبي العظيم الذي» نقلت للنبأ ص ٥٨٢ بعد ٤ كلمات');
   // يكمل في نفس الصفحة ولو فيه كلمة غلط، وما ينقل لمكان ثاني
