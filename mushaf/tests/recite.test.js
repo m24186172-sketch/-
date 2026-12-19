@@ -60,6 +60,15 @@ let fail=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fail++};
   await pg.evaluate(()=>__say(3,'يا ايها الذين امنوا اوفوا بالعقود',true));
   await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='١٠٦'),'«يا أيها الذين آمنوا أوفوا بالعقود» نقلت للمائدة ص ١٠٦');
+  // المايك يسمع غلط: «عم يتساءلون عن النبأ» تنكتب «حملت النبي»
+  await pg.evaluate(()=>__say(4,'حملت النبي العظيم الذي',true));
+  await pg.waitForTimeout(1200);
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٥٨٢'),'«حملت النبي العظيم الذي» نقلت للنبأ ص ٥٨٢ بعد ٤ كلمات');
+  // يكمل في نفس الصفحة ولو فيه كلمة غلط، وما ينقل لمكان ثاني
+  await pg.evaluate(()=>__say(5,'هم فيه مختلفون كلا سيعلمون ثم قلنا سيعلمون الم نجعل الارض مهادا',true));
+  await pg.waitForTimeout(800);
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٥٨٢'),'يكمل في النبأ بدون انتقال غلط');
+  ok(await pg.evaluate(()=>document.querySelectorAll('.w[data-k]:not(.h)').length>=15),'انكشفت الآيات بعد الانتقال');
   await pg.click('#mHide');
   // ابدأ من كلمة
   await pg.click('#mRead');await pg.click('#mHide');

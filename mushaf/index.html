@@ -332,7 +332,9 @@ function buildIdx(pages){
   pages.forEach((txt,i)=>{off.push(w.length);if(txt)txt.split('|').forEach(x=>{w.push(norm(x));p.push(i+1)})});
   const inv=new Map();
   w.forEach((x,i)=>{let l=inv.get(x);if(!l)inv.set(x,l=[]);l.push(i)});
-  IDX={w,p,off,inv,n:w.length};
+  const del=new Map();
+  inv.forEach((_,x)=>{for(const k of dels(x)){let a=del.get(k);if(!a)del.set(k,a=[]);a.push(x)}});
+  IDX={w,p,off,inv,del,n:w.length,ln:Math.log(w.length)};
 }
 /* الاستعاذة والبسملة: ما ندوّر بها (البسملة مكررة، والاستعاذة تشبه آية النحل) */
 const SKIP=[['عوذ','بله','من','لشيطن','لرجيم'],['بسم','لله','لرحمن','لرحيم']];
@@ -346,37 +348,61 @@ function cleanLost(){
   }
   return partial?null:out;
 }
-function near(a,b){
-  if(a===b)return true;if(!a||!b)return false;
-  return Math.max(a.length,b.length)>=5&&Math.abs(a.length-b.length)<=1&&lev(a,b)<=1;
+/* وزن الكلمة بندرتها في المصحف: الكلمة النادرة تكفي مع كلمة ثانية لمعرفة المكان */
+function wt(x){const l=IDX.inv.get(x);return IDX.ln-Math.log(l?l.length:1)}
+/* ١ مطابق، ٠٫٧ أو ٠٫٦ قريب (فرق حرف أو حرفين في الطويلة)، ٠ ما يشبه */
+function sim2(a,b){
+  if(a===b)return 1;if(!a||!b||Math.abs(a.length-b.length)>1)return 0;
+  const M=Math.max(a.length,b.length);if(M<4)return 0;const d=lev(a,b);
+  return d<=1?.7:(M>=7&&d<=2?.6:0);
 }
+function dels(x){const o=[x];if(x.length>=4)for(let i=0;i<x.length;i++)o.push(x.slice(0,i)+x.slice(i+1));return o}
+/* كلمات المصحف القريبة من الكلمة المسموعة (لو المايك غلط بحرف) */
+function anchors(x){
+  const out=[],seen=new Set();
+  for(const k of dels(x)){const a=IDX.del.get(k);if(!a)continue;for(const y of a){if(seen.has(y))continue;seen.add(y);const v=sim2(x,y);if(v)out.push([y,v])}}
+  return out;
+}
+const LOC_T=17,LOC_MG=4,LOC_PEN=3;
 function locate(){
   if(!IDX||jumping)return false;
-  const L=cleanLost();if(!L||L.length<3)return false;
+  const L=cleanLost();if(!L||L.length<2)return false;
   const n=L.length,found=new Map();
-  for(let i=0;i<=n-3;i++){
-    const list=IDX.inv.get(L[i]);if(!list)continue;
+  for(let i=Math.max(0,n-10);i<=n-2;i++){
+   for(const [aw,as] of anchors(L[i])){
+    const list=IDX.inv.get(aw);if(!list||list.length>3000)continue;
     for(const c of list){
-      let j=i+1,q=c+1,score=1,skips=0;
+      let j=i+1,q=c+1,sc=as*wt(aw),m=1,err=0,lastErr=false;
       while(j<n&&q<IDX.n){
-        if(near(L[j],IDX.w[q])){j++;q++;score++}
-        else if(!skips&&q+1<IDX.n&&near(L[j],IDX.w[q+1])){j++;q+=2;score++;skips++}
-        else break;
+        const v=sim2(L[j],IDX.w[q]);
+        if(v){sc+=v*wt(IDX.w[q]);m++;j++;q++;lastErr=false;continue}
+        if(lastErr||err>=1+Math.floor(m/4))break;
+        if(q+1<IDX.n&&sim2(L[j],IDX.w[q+1])){q++;err++;sc-=LOC_PEN;lastErr=true;continue}   // كلمة ما انسمعت
+        if(j+1<n&&sim2(L[j+1],IDX.w[q])){j++;err++;sc-=LOC_PEN;lastErr=true;continue}       // كلمة زايدة
+        if(j+1<n){j++;q++;err++;sc-=LOC_PEN;lastErr=true;continue}                          // كلمة انسمعت غلط
+        break;
       }
-      if(j===n&&score>=3){const e=q-1;if(!(found.get(e)>=score))found.set(e,score)}
+      if(j===n&&!lastErr&&m>=2){const e=q-1,o=found.get(e);if(!o||o.sc<sc)found.set(e,{sc,i})}
     }
+   }
   }
   if(!found.size)return false;
+  let best=-1e9,be=-1,bi=0;found.forEach((v,e)=>{if(v.sc>best){best=v.sc;be=e;bi=v.i}});
   const here=IDX.off[S.page-1]+ptr-1;
-  if(found.has(here))return false; // مكانك الحالي نفسه من المرشحين: لا تنقل
-  let best=0;found.forEach(v=>{if(v>best)best=v});
-  const ends=[];found.forEach((v,e)=>{if(v===best)ends.push(e)});
-  let pick;
-  if(ends.length===1)pick=ends[0];
-  else if(n>=8){const cur=IDX.off[S.page-1]+ptr;ends.sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur));pick=ends[0]}
-  else return false;
+  const h=found.get(here);if(h&&h.sc>=best-LOC_MG)return false; // مكانك الحالي قريب منه: لا تنقل
+  // الكلمات المسموعة موجودة حولك في الصفحة؟ يعني المايك غلط بس، لا تنقل
+  if(here>=0){const win=IDX.w.slice(Math.max(0,here-14),here+3);let hs=0;
+    for(const x of L.slice(bi)){let v=0;for(const y of win){const z=sim2(x,y);if(z>v)v=z}if(v)hs+=v*wt(x)}
+    if(hs>=best-LOC_MG)return false}
+  if(best<LOC_T)return false;
+  let second=-1e9;found.forEach((v,e)=>{if(Math.abs(e-be)>3&&v.sc>second)second=v.sc});
+  let pick=be;
+  if(best-second<LOC_MG){ // العبارة مكررة في المصحف
+    if(n<8)return false;
+    const c=[];found.forEach((v,e)=>{if(v.sc>=best-0.01)c.push(e)});
+    const cur=here+1;c.sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur));pick=c[0];
+  }
   const page=IDX.p[pick];
-  if(page!==S.page&&best<4)return false; // لصفحة ثانية نحتاج ٤ كلمات متتالية على الأقل
   jumpTo(page,pick-IDX.off[page-1]+1);
   return true;
 }
