@@ -6,6 +6,7 @@
 - slug: `6d18326e-a9c7-4cf4-95de-314f7a263b7d`
 - **النشر على claude.ai: ملف واحد بدون قدرات وبعقد 0.0.0.** نسخة الملفات المتعددة مع `dictation` (عقد 0.2.111) طلعت على آيفون المستخدم (iOS 18) «This browser isn't supported, update to iOS 26.2». لا ترجع لها.
   ابنِ الملف الواحد: `python3 mushaf/tools/build-single.py` ← `mushaf/dist/index.html`، وانشره كـ`index.html` بـpublish_files مع `contract: "0.0.0"`.
+- **GitHub Pages شغّال**: https://m24186172-sketch.github.io/-/mushaf/ ، ويُنشر من فرع `gh-pages` (نسخة من فرع العمل). أي تعديل: ارفع فرع العمل على `gh-pages` (يحتاج إذن المستخدم).
 - GitHub Pages يستعمل `mushaf/index.html` + `data/` مباشرة (المايك هناك يشتغل بـSpeechRecognition في سفاري وكروم).
 
 ## الملفات
