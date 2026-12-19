@@ -37,7 +37,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fail++};
   ok(await hidden()===total-14&&await pg.evaluate(()=>document.querySelectorAll('.w.hint').length===1),'التلميح يكشف كلمة وحدة بالأحمر');
   await pg.evaluate(()=>__say(4,'نستعين اهدنا الصراط المستقيم صراط الذين انعمت عليهم غير المغضوب عليهم ولا الضالين',true));
   ok(await hidden()===0,'خلصت الصفحة');
-  await pg.waitForTimeout(1500);
+  await pg.waitForTimeout(2200);
   ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٢'),'انتقل تلقائياً للصفحة ٢');
   ok(await pg.evaluate(()=>document.querySelectorAll('.w.h').length>0),'الصفحة الجديدة مخفية');
   await pg.evaluate(()=>__say(5,'الف لام',false));await pg.evaluate(()=>__say(5,'الف لام ميم ذلك الكتاب لا ريب فيه',true));
