@@ -77,6 +77,11 @@ for ci in range(0, 604, CHUNK):
     with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(',', ':'))
 
+# فهرس البحث: كلمات كل صفحة (بدون تشكيل) بنفس ترتيب الكلمات في الصفحة، مفصولة بـ|
+search = ['|'.join(tok[4] for line in pg['l'] for tok in line if tok[0] == 0) for pg in pages]
+with open(os.path.join(OUT, 'search.json'), 'w', encoding='utf-8') as fh:
+    json.dump(search, fh, ensure_ascii=False, separators=(',', ':'))
+
 idx = json.load(open(os.path.join(PKG, 'index.json'), encoding='utf-8'))
 surahs = [[c['name_arabic'], c['verses_count'], c['pages'][0], 1 if c['revelation_place'] == 'makkah' else 0]
           for c in idx['chapters']]

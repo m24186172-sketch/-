@@ -286,6 +286,7 @@ function muq(rec,i,end,final){
 }
 function step(rec,i,end,final){
   const m=muq(rec,i,end,final);if(m>=0)return m;
+  heard.push(rec[i]);if(heard.length>12)heard.shift();
   const r=rec[i],r2=i+1<rec.length?r+rec[i+1]:null;
   for(let la=0;la<3;la++){
     const j=ptr+la;if(j>=words.length)break;
@@ -296,11 +297,85 @@ function step(rec,i,end,final){
     if(j+1<words.length&&same(r,w.n+words[j+1].n)){advance(j+1,la>0);return 1}
   }
   misses++;
-  if(misses>=3&&S.mode==='hide'&&words[ptr]){const el=words[ptr].el;el.classList.remove('warn');void el.offsetWidth;el.classList.add('warn');misses=0}
+  if(misses>=2&&locate())return 1;
+  if(misses%3===0&&S.mode==='hide'&&words[ptr]){const el=words[ptr].el;el.classList.remove('warn');void el.offsetWidth;el.classList.add('warn')}
   return 1;
 }
+/* ---------- البحث في المصحف كله: يعرف وين تقرأ وينقلك ---------- */
+let IDX=null,lost=[],heard=[],jumping=false,keepConsumed=false,pendingStart=null,pendingFeed=null;
+function buildIdx(pages){
+  const w=[],p=[],off=[];
+  pages.forEach((txt,i)=>{off.push(w.length);if(txt)txt.split('|').forEach(x=>{w.push(norm(x));p.push(i+1)})});
+  const inv=new Map();
+  w.forEach((x,i)=>{let l=inv.get(x);if(!l)inv.set(x,l=[]);l.push(i)});
+  IDX={w,p,off,inv,n:w.length};
+}
+/* الاستعاذة والبسملة: ما ندوّر بها (البسملة مكررة، والاستعاذة تشبه آية النحل) */
+const SKIP=[['عوذ','بله','من','لشيطن','لرجيم'],['بسم','لله','لرحمن','لرحيم']];
+function cleanLost(){
+  const L=heard.slice();let out=[],i=0,partial=false;
+  while(i<L.length){
+    let hit=0;
+    for(const ph of SKIP){let k=0;while(k<ph.length&&i+k<L.length&&same(L[i+k],ph[k]))k++;
+      if(k===ph.length||(k>=1&&i+k===L.length&&k>=Math.min(2,ph.length))){hit=Math.max(hit,k);if(k<ph.length)partial=true}}
+    if(hit){i+=hit}else out.push(L[i++]);
+  }
+  return partial?null:out;
+}
+function near(a,b){
+  if(a===b)return true;if(!a||!b)return false;
+  return Math.max(a.length,b.length)>=5&&Math.abs(a.length-b.length)<=1&&lev(a,b)<=1;
+}
+function locate(){
+  if(!IDX||jumping)return false;
+  const L=cleanLost();if(!L||L.length<3)return false;
+  const n=L.length,found=new Map();
+  for(let i=0;i<=n-3;i++){
+    const list=IDX.inv.get(L[i]);if(!list)continue;
+    for(const c of list){
+      let j=i+1,q=c+1,score=1,skips=0;
+      while(j<n&&q<IDX.n){
+        if(near(L[j],IDX.w[q])){j++;q++;score++}
+        else if(!skips&&q+1<IDX.n&&near(L[j],IDX.w[q+1])){j++;q+=2;score++;skips++}
+        else break;
+      }
+      if(j===n&&score>=3){const e=q-1;if(!(found.get(e)>=score))found.set(e,score)}
+    }
+  }
+  if(!found.size)return false;
+  const here=IDX.off[S.page-1]+ptr-1;
+  if(found.has(here))return false; // مكانك الحالي نفسه من المرشحين: لا تنقل
+  let best=0;found.forEach(v=>{if(v>best)best=v});
+  const ends=[];found.forEach((v,e)=>{if(v===best)ends.push(e)});
+  let pick;
+  if(ends.length===1)pick=ends[0];
+  else if(n>=8){const cur=IDX.off[S.page-1]+ptr;ends.sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur));pick=ends[0]}
+  else return false;
+  const page=IDX.p[pick];
+  if(page!==S.page&&best<4)return false; // لصفحة ثانية نحتاج ٤ كلمات متتالية على الأقل
+  jumpTo(page,pick-IDX.off[page-1]+1);
+  return true;
+}
+function jumpTo(page,k){
+  lost=[];heard=[];misses=0;
+  if(page===S.page&&words.length){setStart(k);return}
+  jumping=true;keepConsumed=true;pendingStart=k;
+  go(page).then(()=>{
+    const w=words[Math.max(0,Math.min(k,words.length)-1)];
+    if(w)toast('انتقلت إلى سورة '+META.surahs[w.s-1][0],1800);
+  }).finally(()=>{
+    jumping=false;keepConsumed=false;pendingStart=null;
+    const f=pendingFeed;pendingFeed=null;if(f)feed(f[0],f[1],f[2]);
+  });
+}
+function setStart(k){
+  words.forEach((w,i)=>{w.el.classList.remove('rv','hint','skip','warn','cur');if(S.mode==='hide')w.el.classList.toggle('h',i>=k)});
+  ptr=Math.min(k,words.length);misses=0;lost=[];heard=[];markCur();
+  const w=words[ptr-1];if(w)showTafsir(w.s,w.a,true);
+  if(ptr>=words.length)pageDone();
+}
 function advance(j,skipped){
-  misses=0;
+  misses=0;lost=[];
   for(let k=ptr;k<=j;k++)reveal(k,k<j&&skipped?'skip':'');
   ptr=j+1;markCur();
   const w=words[j];showTafsir(w.s,w.a,true);
@@ -328,10 +403,11 @@ function pageDone(){
 /* استقبال النص من المايك: كل مقطع له رقم، ونتذكر كم كلمة استهلكنا منه */
 const consumed=new Map();
 function feed(id,text,final){
+  if(jumping){if(final||!pendingFeed||!pendingFeed[2])pendingFeed=[id,text,final];return}
   if(!words.length)return;
   const rec=splitWords(text);let c=consumed.get(id)||0;
   const upto=final?rec.length:rec.length-1;
-  while(c<upto){const u=step(rec,c,upto,final);if(!u)break;c+=u}
+  while(c<upto){const u=step(rec,c,upto,final);if(!u)break;c+=u;if(jumping){consumed.set(id,c);pendingFeed=[id,text,final];return}}
   if(!final&&c===rec.length-1&&words[ptr]&&rec[c]===words[ptr].n&&!words[ptr].m){step(rec,c,rec.length,false);c++}
   if(final)consumed.delete(id);else consumed.set(id,c);
   const shown=text.trim().split(/\s+/).slice(-7).join(' ');
@@ -437,6 +513,7 @@ async function render(){
 function fontOf(t,pd){const extra=t[0]===0?t[5]:t[0]<=2?t[4]:t[3];return extra!=null?extra:pd.f}
 
 function build(pd){
+  const keep=keepConsumed?new Map(consumed):null;
   const box=$('lines');box.innerHTML='';toks=[];words=[];ptr=0;misses=0;consumed.clear();clearTimeout(advTimer);
   const center=pd.p<=2;
   pd.l.forEach(line=>{
@@ -466,6 +543,8 @@ function build(pd){
   $('ttl').firstChild.nodeValue='سورة '+sm[0];$('sub').textContent='صفحة '+ar(pd.p)+' · الجزء '+ar(juzOf(pd.p));
   $('prevB').disabled=pd.p<=1;$('nextB').disabled=pd.p>=604;
   applyMode();fit();
+  if(keep)keep.forEach((v,k)=>consumed.set(k,v));
+  if(pendingStart!=null){setStart(pendingStart);pendingStart=null}
   box.classList.remove('wait');
   if(S.sel&&!pageHasAyah(S.sel[0],S.sel[1]))S.sel=null;
   if(!S.sel){const w=words[0];if(w)showTafsir(w.s,w.a,false)}else highlightSel();
@@ -491,7 +570,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe($('p
 function applyMode(){
   $('mRead').classList.toggle('on',S.mode==='read');$('mHide').classList.toggle('on',S.mode==='hide');
   for(const w of words){w.el.classList.remove('rv','hint','skip','cur','warn','read');w.el.classList.toggle('h',S.mode==='hide')}
-  ptr=0;misses=0;consumed.clear();markCur();
+  ptr=0;misses=0;lost=[];heard=[];consumed.clear();markCur();
   $('hintB').disabled=S.mode!=='hide';$('resetB').disabled=S.mode!=='hide';
   if(!listening)status(S.mode==='hide'?'افتح المايك وابدأ التلاوة من أول الصفحة، أو اضغط كلمة تبدأ منها':'افتح المايك وأتابع معك، أو اختر «تسميع» تختفي الكلمات');
 }
@@ -507,8 +586,7 @@ $('lines').addEventListener('click',e=>{
   const s=+el.dataset.s,a=+el.dataset.a;
   if(S.mode==='hide'&&el.dataset.k!=null){
     const k=+el.dataset.k;
-    words.forEach((w,i)=>{w.el.classList.remove('rv','hint','skip','warn');w.el.classList.toggle('h',i>=k)});
-    ptr=k;consumed.clear();markCur();toast('نبدأ من هنا',1400);
+    consumed.clear();setStart(k);toast('نبدأ من هنا',1400);
   }
   showTafsir(s,a,true,true);
 });
@@ -599,7 +677,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeIdx()});
 
 /* ---------- البدء ---------- */
 setTaf(S.taf);
-getJSON('meta').then(m=>{META=m;loadFont(0);go(S.page)}).catch(()=>{$('ld').textContent='ما قدرت أحمّل بيانات المصحف. تأكد من الإنترنت'});
+getJSON('meta').then(m=>{META=m;loadFont(0);go(S.page);getJSON('search').then(buildIdx).catch(()=>{})}).catch(()=>{$('ld').textContent='ما قدرت أحمّل بيانات المصحف. تأكد من الإنترنت'});
 }
 </script>
 </body>

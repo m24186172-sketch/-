@@ -43,6 +43,24 @@ let fail=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fail++};
   await pg.evaluate(()=>__say(5,'الف لام',false));await pg.evaluate(()=>__say(5,'الف لام ميم ذلك الكتاب لا ريب فيه',true));
   ok(await pg.evaluate(()=>document.querySelectorAll('.w[data-k]:not(.h)').length===6),'الصفحة ٢: «الم ذلك الكتاب لا ريب فيه»');
   const tp=await pg.evaluate(()=>document.getElementById('tT').textContent);ok(/الآية ٢/.test(tp),'التفسير يتبع الآية: '+tp);
+  // يعرف وين تقرأ: من الفاتحة إلى الناس
+  await pg.click('#nextB');await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{localStorage.setItem('msh_page','1')});await pg.reload();await pg.waitForTimeout(1500);
+  await pg.click('#hiGo');await pg.waitForTimeout(800);
+  await pg.evaluate(()=>__say(0,'اعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم',true));
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='١'),'الاستعاذة والبسملة ما تنقل لمكان ثاني');
+  await pg.evaluate(()=>__say(1,'قل اعوذ برب الناس ملك الناس',true));
+  await pg.waitForTimeout(1200);
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='٦٠٤'),'«قل أعوذ برب الناس» نقلت لصفحة ٦٠٤');
+  const nas=await pg.evaluate(()=>[...document.querySelectorAll('.w[data-k]:not(.h)')].map(e=>e.dataset.s+':'+e.dataset.a).join(' '));
+  ok(/114:1 114:1 114:1 114:1 114:2 114:2$/.test(nas)&&!/114:3/.test(nas),'انكشف «قل أعوذ برب الناس ملك الناس» بس: '+nas.slice(-60));
+  await pg.evaluate(()=>__say(2,'اله الناس',true));
+  const after=await pg.evaluate(()=>[...document.querySelectorAll('.w[data-k]:not(.h)')].map(e=>e.dataset.s+':'+e.dataset.a).join(' '));ok(/114:3 114:3$/.test(after),'يكمل بعد الانتقال: '+after.slice(-50));
+  // داخل نفس السورة البعيدة: المائدة
+  await pg.evaluate(()=>__say(3,'يا ايها الذين امنوا اوفوا بالعقود',true));
+  await pg.waitForTimeout(1200);
+  ok(await pg.evaluate(()=>document.getElementById('pf').textContent==='١٠٦'),'«يا أيها الذين آمنوا أوفوا بالعقود» نقلت للمائدة ص ١٠٦');
+  await pg.click('#mHide');
   // ابدأ من كلمة
   await pg.click('#mRead');await pg.click('#mHide');
   await pg.locator('.w[data-k="10"]').click();
