@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .w.skip{color:var(--amber)}
 .w.read{background:var(--sel)}
 .ln>.hdr{flex:1 1 auto}
+.bsm{display:inline-block;font-size:1.5em;line-height:1;color:var(--ink);unicode-bidi:isolate}
 .hdr{position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:100%;
  border:1.5px solid var(--gold);border-radius:4px;background:linear-gradient(90deg,transparent,var(--goldsoft),transparent);color:var(--green2)}
 .hdr::before,.hdr::after{content:"";position:absolute;top:50%;width:.42em;height:.42em;border:1.5px solid var(--gold);transform:translateY(-50%) rotate(45deg);background:var(--paper)}
@@ -533,7 +534,7 @@ async function render(){
   // تحميل مسبق للي بعدها
   const nx=p+1<=604?p+1:null;if(nx){loadChunk(chunkOf(nx)).then(d=>{const q=d.pages[nx-1-(chunkOf(nx)-1)*META.chunk];loadFont(q.f)}).catch(()=>{})}
 }
-function fontOf(t,pd){const extra=t[0]===0?t[5]:t[0]<=2?t[4]:t[3];return extra!=null?extra:pd.f}
+function fontOf(t,pd){if(t[0]===4)return 0;const extra=t[0]===0?t[5]:t[0]<=2?t[4]:t[3];return extra!=null?extra:pd.f}
 
 function build(pd){
   const keep=keepConsumed?new Map(consumed):null;
@@ -550,10 +551,14 @@ function build(pd){
         const s=document.createElement('span');s.style.fontFamily=fontName(f);s.textContent=String.fromCharCode(0xF100+t[1]);s.style.fontSize='1.45em';
         h.appendChild(s);ln.appendChild(h);return;
       }
+      /* البسملة: من أربع قطع بخط QBSML بدل الرمز الواحد العريض (عرضه ١٠ أضعاف الخط، ويطلع مكسور في كروم على ويندوز) */
+      if(t[0]===4){
+        const b=document.createElement('span');b.className='bsm';b.dir='ltr';b.style.fontFamily=fontName(0);
+        b.textContent='\uFAD3\uFAD2\uFAD1\uFAD0';ln.appendChild(b);return;
+      }
       const sp=document.createElement('span');sp.className='w';sp.style.fontFamily=fontName(f);
       sp.textContent=String.fromCharCode(0xF100+t[1]);
       if(t[0]===1||t[0]===2)sp.classList.add('e');
-      if(t[0]===4)sp.style.fontSize='1.2em';
       if(t[0]<=2){sp.dataset.s=t[2];sp.dataset.a=t[3]}
       if(t[0]===0){const k=words.length;sp.dataset.k=k;const n=norm(t[4]);words.push({el:sp,s:t[2],a:t[3],n,m:MUQ.has(n)&&(t[3]===1||(t[2]===42&&t[3]===2))})}
       ln.appendChild(sp);toks.push(sp);
