@@ -104,6 +104,8 @@ function next(){const l=left(cur);q=l.length?l[Math.floor(Math.random()*l.length
  if(q){seen[cur].add(GAMES[cur].id(q));ls("seen_"+cur,[...seen[cur]])}draw();scrollTo(0,0)}
 function again(){const o=TWIN[cur];seen[cur].clear();ls("seen_"+cur,[]);if(o){GAMES[cur].data.forEach(x=>seen[o].delete(GAMES[cur].id(x)));ls("seen_"+o,[...seen[o]])}next()}
 function hint(){if(won===null&&step<GAMES[cur].max){step++;draw()}}
+/* لا تكتب open داخل onclick: هناك تعني document.open */
+function peek(){open=!open;draw()}
 function give(i){if(won)return;won={i,p:worth()};T[i].s+=won.p;save();open=true;draw()}
 function undo(){T[won.i].s=Math.max(0,T[won.i].s-won.p);save();won=null;draw()}
 function body(){
@@ -115,7 +117,7 @@ function draw(){const g=GAMES[cur];let h=`<div class="bar"><div><button onclick=
  else{const w=won?won.p:worth();
   h+=`<div class="stage"><div class="meta"><span>${esc(cur==="who"?q.c:q[0])}</span><b>${w===1?"نقطة":w===2?"نقطتين":w+" نقاط"}</b></div>${body()}</div>`;
   if(won)h+=`<div class="done" ${col(won.i)}><span>+${won.p} ${name(won.i)}</span><button onclick="undo()">تراجع</button></div><div class="row"><button class="btn p" onclick="next()">التالي</button></div>`;
-  else h+=`<div class="row">${step<g.max?`<button class="btn" onclick="hint()">${cur==="who"?"التلميح التالي":"تلميح"}</button>`:""}<button class="btn" onclick="open=!open;draw()">${open?"خبّ الجواب":"شوف الجواب"}</button></div>
+  else h+=`<div class="row">${step<g.max?`<button class="btn" onclick="hint()">${cur==="who"?"التلميح التالي":"تلميح"}</button>`:""}<button class="btn" onclick="peek()">${open?"خبّ الجواب":"شوف الجواب"}</button></div>
    <p class="q">مين جاوبها صح؟</p><div class="give">${T.map((t,i)=>`<button ${col(i)} onclick="give(${i})"><b>+${w}</b>${name(i)}</button>`).join("")}</div><div class="row"><button class="btn" onclick="next()">${open?"محد جاوب، التالي":"تخطّى"}</button></div>`;
   h+=`<p class="cnt">باقي ${left(cur).length}</p>`}
  $("game").innerHTML=h+"</div>"}
@@ -129,6 +131,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur)awake
 /* بدون نت */
 function badge(){const b=$("off");if(!b)return;b.className=ready?"ok":"";b.textContent=ready?"محفوظ، يشتغل بدون نت ✓":"serviceWorker" in navigator&&location.protocol.startsWith("http")?"جاري الحفظ للاستخدام بدون نت...":"";b.style.display=b.textContent?"":"none"}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ /* نسخة جديدة نزلت: حدّث الصفحة إذا هو في الرئيسية */
+ if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!cur&&!document.activeElement.matches("input"))location.reload()});
  navigator.serviceWorker.register("sw.js").catch(()=>{});
  navigator.serviceWorker.ready.then(()=>{ready=true;badge()});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}

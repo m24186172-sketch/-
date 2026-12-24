@@ -14,18 +14,23 @@ const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split("?")[0]);if
  console.log("✓ فتحت بدون نت");
  const shot=n=>pg.screenshot({path:`${SH}/barr-${n}.png`,fullPage:true}),score=()=>pg.evaluate("T.map(t=>t.s)"),
   is=async(...s)=>assert.deepStrictEqual(await score(),s),team=i=>pg.locator(".give button").nth(i).click(),tap=t=>pg.locator("button:visible",{hasText:t}).first().click();
+ const ans=()=>pg.locator(".ans").count(),reveal=async()=>{assert.equal(await ans(),0);await tap("شوف الجواب");assert.equal(await ans(),1,"الجواب ما طلع");await tap("خبّ الجواب");assert.equal(await ans(),0);await tap("شوف الجواب");assert.equal(await ans(),1)};
+ await pg.locator('[aria-label="زد نقطة"]').first().click();await is(1,0,0);await pg.locator('[aria-label="نقّص نقطة"]').first().click();await is(0,0,0);
+ await tap("من أنا؟");await reveal();await tap("محد جاوب");assert.equal(await ans(),0);await tap("تخطّى");await tap("رجوع");
+ await pg.locator('[aria-label="زد نقطة"]').last().click();await tap("صفّر النقاط");await is(0,0,1);await tap("متأكد؟");await is(0,0,0);
  await pg.locator(".team input").first().fill("أهل البر");
  await shot("home");await tap("من أنا؟");await shot("who1");
  await tap("التلميح التالي");await tap("التلميح التالي");await team(1);await is(0,2,0);await shot("who-won");
  await tap("تراجع");await is(0,0,0);await team(1);await tap("التالي");await team(0);await is(4,2,0);
  await tap("رجوع");await tap("بدون نقاط");await shot("dots");
- await tap("تلميح");await tap("شوف الجواب");await shot("dots-open");await team(2);await is(4,2,1);
+ await tap("تلميح");await reveal();await shot("dots-open");await team(2);await is(4,2,1);
  await tap("النتيجة");await shot("result");await tap("كمّل اللعب");
  await pg.reload();await is(4,2,1);assert.equal(await pg.evaluate("T[0].n"),"أهل البر");
- await tap("من القائل؟");await tap("تلميح");await tap("شوف الجواب");await shot("said");
+ await tap("من القائل؟");await tap("تلميح");await reveal();await shot("said");
  for(const g of["who","dots","said"]){const n=await pg.evaluate(g=>{start(g);const s=new Set();while(q){const i=GAMES[cur].id(q);if(s.has(i))return "تكرار "+i;s.add(i);step=GAMES[cur].max;open=true;draw();if(document.documentElement.scrollWidth>innerWidth)return "عرض زايد "+i;next()}return s.size},g);
   assert(n>50,g+": "+n);console.log(`✓ ${g}: ${n} بدون تكرار`)}
  assert((await pg.innerText("#game")).includes("خلصت"));
  await tap("رجّعها من جديد");assert.equal(await pg.evaluate("left('said').length"),await pg.evaluate("SAID.length-1"));
+ await tap("النتيجة");await tap("لعبة جديدة");await is(0,0,0);assert(await pg.locator("#home").isVisible());
  await b.close();assert.deepStrictEqual(errs,[]);console.log("✓ لا أخطاء");
 })().catch(e=>{console.error(e);process.exit(1)});
