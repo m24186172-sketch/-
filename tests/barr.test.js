@@ -22,8 +22,10 @@ const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split("?")[0]);if
  await tap("تلميح");await tap("شوف الجواب");await shot("dots-open");await team(2);await is(4,2,1);
  await tap("النتيجة");await shot("result");await tap("كمّل اللعب");
  await pg.reload();await is(4,2,1);assert.equal(await pg.evaluate("T[0].n"),"أهل البر");
- for(const g of["who","dots"]){const n=await pg.evaluate(g=>{start(g);const s=new Set();while(q){const i=GAMES[cur].id(q);if(s.has(i))return "تكرار "+i;s.add(i);step=GAMES[cur].max;open=true;draw();if(document.documentElement.scrollWidth>innerWidth)return "عرض زايد "+i;next()}return s.size},g);
+ await tap("من القائل؟");await tap("تلميح");await tap("شوف الجواب");await shot("said");
+ for(const g of["who","dots","said"]){const n=await pg.evaluate(g=>{start(g);const s=new Set();while(q){const i=GAMES[cur].id(q);if(s.has(i))return "تكرار "+i;s.add(i);step=GAMES[cur].max;open=true;draw();if(document.documentElement.scrollWidth>innerWidth)return "عرض زايد "+i;next()}return s.size},g);
   assert(n>50,g+": "+n);console.log(`✓ ${g}: ${n} بدون تكرار`)}
  assert((await pg.innerText("#game")).includes("خلصت"));
+ await tap("رجّعها من جديد");assert.equal(await pg.evaluate("left('said').length"),await pg.evaluate("SAID.length-1"));
  await b.close();assert.deepStrictEqual(errs,[]);console.log("✓ لا أخطاء");
 })().catch(e=>{console.error(e);process.exit(1)});

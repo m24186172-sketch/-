@@ -33,7 +33,7 @@ h2{font-size:1.25rem;margin:22px 0 10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:70px 70px 18px 18px;padding:26px 10px 18px;text-align:center}
 .tile i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:var(--navy);color:#fff;font:700 2rem/1 Amiri}
-.tile:last-child i{background:var(--blue)}
+.tile:nth-child(2) i{background:var(--blue)}.tile:nth-child(3){grid-column:1/-1;border-radius:18px;padding:18px}
 .tile b{display:block;font-size:1.2rem}.tile small{color:var(--muted);font-size:.9rem;display:block;margin-top:4px}
 .row{display:flex;gap:10px;margin-top:14px}
 .btn{flex:1;border-radius:14px;padding:15px 8px;font-size:1.08rem;font-weight:700;background:var(--card2);border:1px solid var(--line)}
@@ -70,12 +70,13 @@ ol li b{color:var(--blue);margin-inline-end:6px}
 <body>
 <div id="home"></div><div id="game" class="hide"></div><div id="res" class="hide" role="dialog" aria-label="النتيجة"></div>
 <script>
-const WHO=/*@WHO*/,DOTS=/*@DOTS*/;
+const WHO=/*@WHO*/,DOTS=/*@DOTS*/,SAID=/*@SAID*/;
 const LOGO="@@LOGO@@";
 /* لإضافة لعبة: سطر هنا + فرع في body() */
 const GAMES={
  dots:{t:"بدون نقاط",d:"اقرأ الجملة بلا نقط",i:"ٮ",data:DOTS,id:x=>x[1],max:2},
- who:{t:"من أنا؟",d:"كل تلميح ينقص النقاط",i:"؟",data:WHO,id:x=>x.a,max:4}
+ who:{t:"من أنا؟",d:"كل تلميح ينقص النقاط",i:"؟",data:WHO,id:x=>x.a,max:4},
+ said:{t:"من القائل؟",d:"قول مشهور، ومن اللي قاله؟",i:"«»",data:SAID,id:x=>x[1],max:2}
 };
 const UNDOT={"ب":"ٮ","ت":"ٮ","ث":"ٮ","ن":"ں","ي":"ى","ئ":"ى","ق":"ٯ","ف":"ڡ","ج":"ح","خ":"ح","ذ":"د","ز":"ر","ش":"س","ض":"ص","ظ":"ط","غ":"ع","ة":"ه"};
 const undot=t=>t.replace(/[ً-ْـ«»"]/g,"").replace(/[\s\S]/g,c=>UNDOT[c]||c);
@@ -86,7 +87,9 @@ const seen={};for(const g in GAMES)seen[g]=new Set(ls("seen_"+g)||[]);
 let cur=null,q=null,step=1,open=false,won=null,ready=false,sure=false;
 const save=()=>ls("teams",T),name=i=>esc(T[i].n.trim()||"فريق "+(i+1)),col=i=>`style="--c:var(--t${i})"`;
 const worth=()=>GAMES[cur].max+1-step;
-const left=g=>GAMES[g].data.filter(x=>!seen[g].has(GAMES[g].id(x)));
+/* نفس القول ممكن يكون في «بدون نقاط» و«من القائل؟»، فاللي طلع في وحدة ما يطلع في الثانية */
+const TWIN={dots:"said",said:"dots"};
+const left=g=>GAMES[g].data.filter(x=>{const i=GAMES[g].id(x);return !seen[g].has(i)&&!(TWIN[g]&&seen[TWIN[g]].has(i))});
 
 function home(){cur=null;$("game").classList.add("hide");$("home").classList.remove("hide");
  $("home").innerHTML=`<div class="hero"><img src="${LOGO}" alt="مجمع حلقات جامع محمد بن سلطان"><h1>ثقافي السلطان</h1><p>نسخة البر</p><span id="off"></span></div>
@@ -99,12 +102,13 @@ function zero(){const y=scrollY;if(sure){T.forEach(t=>t.s=0);save();sure=false}e
 function start(g){sure=false;cur=g;$("home").classList.add("hide");$("game").classList.remove("hide");awake();next()}
 function next(){const l=left(cur);q=l.length?l[Math.floor(Math.random()*l.length)]:null;step=1;open=false;won=null;
  if(q){seen[cur].add(GAMES[cur].id(q));ls("seen_"+cur,[...seen[cur]])}draw();scrollTo(0,0)}
-function again(){seen[cur].clear();ls("seen_"+cur,[]);next()}
+function again(){const o=TWIN[cur];seen[cur].clear();ls("seen_"+cur,[]);if(o){GAMES[cur].data.forEach(x=>seen[o].delete(GAMES[cur].id(x)));ls("seen_"+o,[...seen[o]])}next()}
 function hint(){if(won===null&&step<GAMES[cur].max){step++;draw()}}
 function give(i){if(won)return;won={i,p:worth()};T[i].s+=won.p;save();open=true;draw()}
 function undo(){T[won.i].s=Math.max(0,T[won.i].s-won.p);save();won=null;draw()}
 function body(){
  if(cur==="who")return `<ol>${q.k.slice(0,step).map((k,i)=>`<li><b>${i+1}</b>${esc(k)}</li>`).join("")}</ol>${open?`<div class="ans">${esc(q.a)}</div>`:""}`;
+ if(cur==="said")return `<div class="dotless">«${esc(q[1])}»</div>${step>1?`<div class="hint">${esc(q[3])}</div>`:""}${open?`<div class="ans">${esc(q[2])}${q[4]?`<small>${esc(q[4])}</small>`:""}</div>`:""}`;
  return `<div class="dotless">${esc(undot(q[1]))}</div>${step>1?`<div class="hint">أول كلمة: <b>${esc(q[1].split(" ")[0])}</b></div>`:""}${open?`<div class="ans">${esc(q[1])}${q[2]?`<small>${esc(q[2])}</small>`:""}</div>`:""}`}
 function draw(){const g=GAMES[cur];let h=`<div class="bar"><div><button onclick="home()">رجوع</button><h2>${g.t}</h2><button onclick="result()">النتيجة</button></div><div class="sc">${T.map((t,i)=>`<span ${col(i)}><b>${t.s}</b>${name(i)}</span>`).join("")}</div></div><div class="wrap">`;
  if(!q)h+=`<div class="stage"><h2>خلصت كلها!</h2><p>كل اللي في هاللعبة انفتح.</p></div><div class="row"><button class="btn p" onclick="again()">رجّعها من جديد</button></div>`;
