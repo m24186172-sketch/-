@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ثقافي السلطان - البر</title>
+<meta name="theme-color" content="#1f2151">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ثقافي البر">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/*@FONTS*/
+:root{--navy:#1f2151;--blue:#3286c2;--bg:#f3f7fb;--card2:#eaf2f9;--line:#d6e3f0;--muted:#5d6a88;--t0:#1f6fa8;--t1:#217a58;--t2:#b0413a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+.hero{background:var(--navy);color:#fff;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 24px}
+.hero img{width:108px;height:108px;object-fit:contain;background:#fff;border-radius:54px 54px 14px 14px;padding:14px}
+h1,h2{font-family:"Reem Kufi",Tajawal,sans-serif}
+h1{font-size:2rem;margin-top:8px}.hero p{opacity:.85}
+#off{display:inline-block;margin-top:10px;border-radius:99px;padding:4px 14px;font-size:.9rem;background:rgba(255,255,255,.14)}
+#off.ok{background:#217a58}
+h2{font-size:1.25rem;margin:22px 0 10px}
+.team{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-inline-start:8px solid var(--c);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.team input{flex:1;min-width:0;border:0;background:none;font-weight:700;font-size:1.1rem;padding:8px 4px}
+.team button{width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:1.4rem;font-weight:700}
+.team b{min-width:38px;text-align:center;font-size:1.4rem;color:var(--c)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:70px 70px 18px 18px;padding:26px 10px 18px;text-align:center}
+.tile i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:var(--navy);color:#fff;font:700 2rem/1 Amiri}
+.tile:last-child i{background:var(--blue)}
+.tile b{display:block;font-size:1.2rem}.tile small{color:var(--muted);font-size:.9rem;display:block;margin-top:4px}
+.row{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;border-radius:14px;padding:15px 8px;font-size:1.08rem;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.btn.p{background:var(--navy);color:#fff}
+.bar{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;position:sticky;top:0;z-index:2}
+.bar>div{max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.bar h2{margin:0}.bar button{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}
+.bar .sc{gap:8px;margin-top:10px}
+.sc span{flex:1;min-width:0;background:#fff;color:var(--c);border-radius:12px;padding:6px 4px;text-align:center;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc b{display:block;font-size:1.4rem;line-height:1.1}
+.stage{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin-top:16px;text-align:center}
+.meta{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:14px}
+.meta b{background:var(--blue);color:#fff;border-radius:99px;padding:3px 14px}
+.dotless{font:700 2.1rem/2 Amiri,serif}
+ol{list-style:none;text-align:start}
+ol li{background:var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:1.15rem;line-height:1.55}
+ol li b{color:var(--blue);margin-inline-end:6px}
+.hint{background:var(--card2);border-radius:14px;padding:10px;margin-top:8px;font-size:1.1rem}
+.ans{background:#e7f1fa;border:2px solid var(--blue);border-radius:16px;padding:12px;margin-top:12px;font-size:1.4rem;font-weight:700;line-height:1.6}
+.ans small{display:block;font-size:.95rem;font-weight:400}
+.q{text-align:center;color:var(--muted);margin:18px 0 8px}
+.give{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.give button{background:var(--c);color:#fff;border-radius:14px;padding:12px 4px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.give b{display:block;font-size:1.4rem;line-height:1.2}
+.done{display:flex;align-items:center;justify-content:space-between;background:var(--c);color:#fff;border-radius:14px;padding:10px 14px;margin-top:16px;font-weight:700}
+.done button{background:rgba(255,255,255,.2);border-radius:10px;padding:10px 14px}
+.cnt{text-align:center;color:var(--muted);font-size:.9rem;margin-top:14px}
+#res{position:fixed;inset:0;z-index:5;background:var(--navy);color:#fff;overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 20px 32px;text-align:center}
+#res .win{font:700 2.2rem/1.5 "Reem Kufi",Tajawal;margin:6px 0 24px}
+#res .r{display:flex;justify-content:space-between;background:#fff;color:var(--c);border-radius:14px;padding:14px 18px;margin-bottom:10px;font-size:1.25rem;font-weight:700}
+#res .btn{color:var(--navy)}
+</style>
+</head>
+<body>
+<div id="home"></div><div id="game" class="hide"></div><div id="res" class="hide" role="dialog" aria-label="النتيجة"></div>
+<script>
+const WHO=/*@WHO*/,DOTS=/*@DOTS*/;
+const LOGO="@@LOGO@@";
+/* لإضافة لعبة: سطر هنا + فرع في body() */
+const GAMES={
+ dots:{t:"بدون نقاط",d:"اقرأ الجملة بلا نقط",i:"ٮ",data:DOTS,id:x=>x[1],max:2},
+ who:{t:"من أنا؟",d:"كل تلميح ينقص النقاط",i:"؟",data:WHO,id:x=>x.a,max:4}
+};
+const UNDOT={"ب":"ٮ","ت":"ٮ","ث":"ٮ","ن":"ں","ي":"ى","ئ":"ى","ق":"ٯ","ف":"ڡ","ج":"ح","خ":"ح","ذ":"د","ز":"ر","ش":"س","ض":"ص","ظ":"ط","غ":"ع","ة":"ه"};
+const undot=t=>t.replace(/[ً-ْـ«»"]/g,"").replace(/[\s\S]/g,c=>UNDOT[c]||c);
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem("barr_"+k));localStorage.setItem("barr_"+k,JSON.stringify(v))}catch(e){return null}};
+const T=ls("teams")||["الفريق الأول","الفريق الثاني","الفريق الثالث"].map(n=>({n,s:0}));
+const seen={};for(const g in GAMES)seen[g]=new Set(ls("seen_"+g)||[]);
+let cur=null,q=null,step=1,open=false,won=null,ready=false,sure=false;
+const save=()=>ls("teams",T),name=i=>esc(T[i].n.trim()||"فريق "+(i+1)),col=i=>`style="--c:var(--t${i})"`;
+const worth=()=>GAMES[cur].max+1-step;
+const left=g=>GAMES[g].data.filter(x=>!seen[g].has(GAMES[g].id(x)));
+
+function home(){cur=null;$("game").classList.add("hide");$("home").classList.remove("hide");
+ $("home").innerHTML=`<div class="hero"><img src="${LOGO}" alt="مجمع حلقات جامع محمد بن سلطان"><h1>ثقافي السلطان</h1><p>نسخة البر</p><span id="off"></span></div>
+ <div class="wrap"><h2>الفرق</h2>${T.map((t,i)=>`<div class="team" ${col(i)}><input value="${esc(t.n)}" maxlength="18" aria-label="اسم الفريق ${i+1}" onfocus="this.select()" oninput="T[${i}].n=this.value;save()"><button onclick="bump(${i},-1)" aria-label="نقّص نقطة">−</button><b>${t.s}</b><button onclick="bump(${i},1)" aria-label="زد نقطة">+</button></div>`).join("")}
+ <h2>الألعاب</h2><div class="tiles">${Object.entries(GAMES).map(([k,g])=>`<button class="tile" onclick="start('${k}')"><i>${g.i}</i><b>${g.t}</b><small>${g.d}</small><small>باقي ${left(k).length}</small></button>`).join("")}</div>
+ <div class="row"><button class="btn p" onclick="result()">النتيجة النهائية</button><button class="btn" onclick="zero()">${sure?"متأكد؟ اضغط ثاني":"صفّر النقاط"}</button></div></div>`;
+ badge();scrollTo(0,0)}
+function bump(i,d){T[i].s=Math.max(0,T[i].s+d);save();const y=scrollY;home();scrollTo(0,y)}
+function zero(){const y=scrollY;if(sure){T.forEach(t=>t.s=0);save();sure=false}else{sure=true;setTimeout(()=>{if(sure){sure=false;if(!cur){const y=scrollY;home();scrollTo(0,y)}}},4000)}home();scrollTo(0,y)}
+function start(g){sure=false;cur=g;$("home").classList.add("hide");$("game").classList.remove("hide");awake();next()}
+function next(){const l=left(cur);q=l.length?l[Math.floor(Math.random()*l.length)]:null;step=1;open=false;won=null;
+ if(q){seen[cur].add(GAMES[cur].id(q));ls("seen_"+cur,[...seen[cur]])}draw();scrollTo(0,0)}
+function again(){seen[cur].clear();ls("seen_"+cur,[]);next()}
+function hint(){if(won===null&&step<GAMES[cur].max){step++;draw()}}
+function give(i){if(won)return;won={i,p:worth()};T[i].s+=won.p;save();open=true;draw()}
+function undo(){T[won.i].s=Math.max(0,T[won.i].s-won.p);save();won=null;draw()}
+function body(){
+ if(cur==="who")return `<ol>${q.k.slice(0,step).map((k,i)=>`<li><b>${i+1}</b>${esc(k)}</li>`).join("")}</ol>${open?`<div class="ans">${esc(q.a)}</div>`:""}`;
+ return `<div class="dotless">${esc(undot(q[1]))}</div>${step>1?`<div class="hint">أول كلمة: <b>${esc(q[1].split(" ")[0])}</b></div>`:""}${open?`<div class="ans">${esc(q[1])}${q[2]?`<small>${esc(q[2])}</small>`:""}</div>`:""}`}
+function draw(){const g=GAMES[cur];let h=`<div class="bar"><div><button onclick="home()">رجوع</button><h2>${g.t}</h2><button onclick="result()">النتيجة</button></div><div class="sc">${T.map((t,i)=>`<span ${col(i)}><b>${t.s}</b>${name(i)}</span>`).join("")}</div></div><div class="wrap">`;
+ if(!q)h+=`<div class="stage"><h2>خلصت كلها!</h2><p>كل اللي في هاللعبة انفتح.</p></div><div class="row"><button class="btn p" onclick="again()">رجّعها من جديد</button></div>`;
+ else{const w=won?won.p:worth();
+  h+=`<div class="stage"><div class="meta"><span>${esc(cur==="who"?q.c:q[0])}</span><b>${w===1?"نقطة":w===2?"نقطتين":w+" نقاط"}</b></div>${body()}</div>`;
+  if(won)h+=`<div class="done" ${col(won.i)}><span>+${won.p} ${name(won.i)}</span><button onclick="undo()">تراجع</button></div><div class="row"><button class="btn p" onclick="next()">التالي</button></div>`;
+  else h+=`<div class="row">${step<g.max?`<button class="btn" onclick="hint()">${cur==="who"?"التلميح التالي":"تلميح"}</button>`:""}<button class="btn" onclick="open=!open;draw()">${open?"خبّ الجواب":"شوف الجواب"}</button></div>
+   <p class="q">مين جاوبها صح؟</p><div class="give">${T.map((t,i)=>`<button ${col(i)} onclick="give(${i})"><b>+${w}</b>${name(i)}</button>`).join("")}</div><div class="row"><button class="btn" onclick="next()">${open?"محد جاوب، التالي":"تخطّى"}</button></div>`;
+  h+=`<p class="cnt">باقي ${left(cur).length}</p>`}
+ $("game").innerHTML=h+"</div>"}
+function result(){const o=T.map((t,i)=>({i,s:t.s})).sort((a,b)=>b.s-a.s),m=o[0].s,w=o.filter(x=>x.s===m);
+ $("res").innerHTML=`<div class="wrap"><p>${m===0?"":w.length>1?"تعادل":"الفايز"}</p><div class="win">${m===0?"لسا ما بدت النقاط":w.map(x=>name(x.i)).join(" و ")}</div>${o.map(x=>`<div class="r" ${col(x.i)}><span>${name(x.i)}</span><span>${x.s}</span></div>`).join("")}<div class="row"><button class="btn" onclick="$('res').classList.add('hide')">كمّل اللعب</button><button class="btn" onclick="fresh()">لعبة جديدة</button></div></div>`;
+ $("res").classList.remove("hide")}
+function fresh(){T.forEach(t=>t.s=0);save();$("res").classList.add("hide");home()}
+/* الشاشة ما تطفي وقت اللعب */
+let lock=null;async function awake(){try{if(navigator.wakeLock&&(!lock||lock.released))lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur)awake()});
+/* بدون نت */
+function badge(){const b=$("off");if(!b)return;b.className=ready?"ok":"";b.textContent=ready?"محفوظ، يشتغل بدون نت ✓":"serviceWorker" in navigator&&location.protocol.startsWith("http")?"جاري الحفظ للاستخدام بدون نت...":"";b.style.display=b.textContent?"":"none"}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+ navigator.serviceWorker.ready.then(()=>{ready=true;badge()});
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+home();
+</script>
+</body>
+</html>
