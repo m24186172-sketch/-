@@ -28,6 +28,9 @@ tools/check-data.js     ← عدّ الأسئلة لكل تصنيف + كشف ا�
 - الفحص: `node tests/barr.test.js` (يطفي النت فعلياً ويلعب)، و`node barr/check-quran.js` لأقوال القرآن (يطابقها مع مصحف gh-pages).
 - تحتاج استضافة https عشان تنحفظ في الجوال: مجلد `barr/` على فرع `gh-pages` (فيه أيضاً `mushaf/`، لا تلمسه). النشر هناك بإذن المستخدم (أذن ونُشرت 2026-12-24): https://m24186172-sketch.github.io/-/barr/ . انسخ فقط index.html وsw.js والمانيفست وicons.
 
+- **الهوية: «أثر» فقط** (طلب المستخدم 2026-12-24)، بدون «ثقافي السلطان» ولا كحلي: تدرج `#285CA0`→`#77C2B0`، شعار أبيض ونقشة أثر، خط Somar Sans. الملفات الأصلية في `assets/brand/` على فرع `claude/netlify-app-review-p3lfs8` (تطبيق أثر الكبير، وفيه نسخة أحدث من الموقع وقواعده).
+- لا تكتب `open` داخل onclick (تعني document.open).
+
 ## النشر (Artifact على claude.ai)
 - الرابط الحالي: https://claude.ai/artifact/B5Wd7YNSRc5eiX5pKuoked
 - slug: `519c9e05-d93b-4570-b16b-139c728f7902`

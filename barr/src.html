@@ -3,28 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ثقافي السلطان - البر</title>
-<meta name="theme-color" content="#1f2151">
+<title>أثر</title>
+<meta name="theme-color" content="#285ca0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ثقافي البر">
+<meta name="apple-mobile-web-app-title" content="أثر">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 /*@FONTS*/
-:root{--navy:#1f2151;--blue:#3286c2;--bg:#f3f7fb;--card2:#eaf2f9;--line:#d6e3f0;--muted:#5d6a88;--t0:#1f6fa8;--t1:#217a58;--t2:#b0413a}
+:root{--ink:#26374f;--blue:#285ca0;--teal:#77c2b0;--grad:linear-gradient(135deg,#285ca0 0%,#3f86b0 60%,#77c2b0 100%);--bg:#ededed;--card2:#edf3f4;--line:#d9e1e3;--muted:#606060;--t0:#285ca0;--t1:#1d7666;--t2:#b0413a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body{font-family:Somar,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hide{display:none!important}
 .wrap{max-width:620px;margin:0 auto;padding:0 16px}
-.hero{background:var(--navy);color:#fff;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 24px}
-.hero img{width:108px;height:108px;object-fit:contain;background:#fff;border-radius:54px 54px 14px 14px;padding:14px}
-h1,h2{font-family:"Reem Kufi",Tajawal,sans-serif}
-h1{font-size:2rem;margin-top:8px}.hero p{opacity:.85}
-#off{display:inline-block;margin-top:10px;border-radius:99px;padding:4px 14px;font-size:.9rem;background:rgba(255,255,255,.14)}
-#off.ok{background:#217a58}
+.hero,.bar,#res{background:url(@@PATTERN@@) center/310px auto repeat,var(--grad)}
+.hero{color:#fff;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 24px}
+.hero img{width:168px;height:auto;margin:10px auto 6px}
+h2{font-family:Somar,sans-serif}
+.hero p{font-size:1.1rem;font-weight:700}h2{font-weight:800}
+#off{display:inline-block;margin-top:10px;border-radius:99px;padding:4px 14px;font-size:.9rem;background:rgba(20,50,90,.35)}
+#off.ok{background:#fff;color:#1d7666;font-weight:700}
 h2{font-size:1.25rem;margin:22px 0 10px}
 .team{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-inline-start:8px solid var(--c);border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .team input{flex:1;min-width:0;border:0;background:none;font-weight:700;font-size:1.1rem;padding:8px 4px}
@@ -32,15 +33,15 @@ h2{font-size:1.25rem;margin:22px 0 10px}
 .team b{min-width:38px;text-align:center;font-size:1.4rem;color:var(--c)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:70px 70px 18px 18px;padding:26px 10px 18px;text-align:center}
-.tile i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:var(--navy);color:#fff;font:700 2rem/1 Amiri}
-.tile:nth-child(2) i{background:var(--blue)}.tile:nth-child(3){grid-column:1/-1;border-radius:18px;padding:18px}
+.tile i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:var(--blue);color:#fff;font:700 2rem/1 Amiri}
+.tile:nth-child(2) i{background:#1d7666}.tile:nth-child(3){grid-column:1/-1;border-radius:18px;padding:18px}
 .tile b{display:block;font-size:1.2rem}.tile small{color:var(--muted);font-size:.9rem;display:block;margin-top:4px}
 .row{display:flex;gap:10px;margin-top:14px}
 .btn{flex:1;border-radius:14px;padding:15px 8px;font-size:1.08rem;font-weight:700;background:var(--card2);border:1px solid var(--line)}
-.btn.p{background:var(--navy);color:#fff}
-.bar{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;position:sticky;top:0;z-index:2}
+.btn.p{background:var(--blue);color:#fff}
+.bar{color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;position:sticky;top:0;z-index:2}
 .bar>div{max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
-.bar h2{margin:0}.bar button{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}
+.bar h2{margin:0}.bar button{background:rgba(20,50,90,.35);border-radius:12px;padding:10px 14px}
 .bar .sc{gap:8px;margin-top:10px}
 .sc span{flex:1;min-width:0;background:#fff;color:var(--c);border-radius:12px;padding:6px 4px;text-align:center;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc b{display:block;font-size:1.4rem;line-height:1.1}
@@ -52,7 +53,7 @@ ol{list-style:none;text-align:start}
 ol li{background:var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:1.15rem;line-height:1.55}
 ol li b{color:var(--blue);margin-inline-end:6px}
 .hint{background:var(--card2);border-radius:14px;padding:10px;margin-top:8px;font-size:1.1rem}
-.ans{background:#e7f1fa;border:2px solid var(--blue);border-radius:16px;padding:12px;margin-top:12px;font-size:1.4rem;font-weight:700;line-height:1.6}
+.ans{background:#e6f4f1;border:2px solid var(--blue);border-radius:16px;padding:12px;margin-top:12px;font-size:1.4rem;font-weight:700;line-height:1.6}
 .ans small{display:block;font-size:.95rem;font-weight:400}
 .q{text-align:center;color:var(--muted);margin:18px 0 8px}
 .give{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -61,10 +62,10 @@ ol li b{color:var(--blue);margin-inline-end:6px}
 .done{display:flex;align-items:center;justify-content:space-between;background:var(--c);color:#fff;border-radius:14px;padding:10px 14px;margin-top:16px;font-weight:700}
 .done button{background:rgba(255,255,255,.2);border-radius:10px;padding:10px 14px}
 .cnt{text-align:center;color:var(--muted);font-size:.9rem;margin-top:14px}
-#res{position:fixed;inset:0;z-index:5;background:var(--navy);color:#fff;overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 20px 32px;text-align:center}
-#res .win{font:700 2.2rem/1.5 "Reem Kufi",Tajawal;margin:6px 0 24px}
+#res{position:fixed;inset:0;z-index:5;color:#fff;overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 20px 32px;text-align:center}
+#res .win{font:700 2.2rem/1.5 Somar;margin:6px 0 24px}
 #res .r{display:flex;justify-content:space-between;background:#fff;color:var(--c);border-radius:14px;padding:14px 18px;margin-bottom:10px;font-size:1.25rem;font-weight:700}
-#res .btn{color:var(--navy)}
+#res .btn{color:var(--blue)}
 </style>
 </head>
 <body>
@@ -92,7 +93,7 @@ const TWIN={dots:"said",said:"dots"};
 const left=g=>GAMES[g].data.filter(x=>{const i=GAMES[g].id(x);return !seen[g].has(i)&&!(TWIN[g]&&seen[TWIN[g]].has(i))});
 
 function home(){cur=null;$("game").classList.add("hide");$("home").classList.remove("hide");
- $("home").innerHTML=`<div class="hero"><img src="${LOGO}" alt="مجمع حلقات جامع محمد بن سلطان"><h1>ثقافي السلطان</h1><p>نسخة البر</p><span id="off"></span></div>
+ $("home").innerHTML=`<div class="hero"><img src="${LOGO}" alt="أثر"><p>نسخة البر</p><span id="off"></span></div>
  <div class="wrap"><h2>الفرق</h2>${T.map((t,i)=>`<div class="team" ${col(i)}><input value="${esc(t.n)}" maxlength="18" aria-label="اسم الفريق ${i+1}" onfocus="this.select()" oninput="T[${i}].n=this.value;save()"><button onclick="bump(${i},-1)" aria-label="نقّص نقطة">−</button><b>${t.s}</b><button onclick="bump(${i},1)" aria-label="زد نقطة">+</button></div>`).join("")}
  <h2>الألعاب</h2><div class="tiles">${Object.entries(GAMES).map(([k,g])=>`<button class="tile" onclick="start('${k}')"><i>${g.i}</i><b>${g.t}</b><small>${g.d}</small><small>باقي ${left(k).length}</small></button>`).join("")}</div>
  <div class="row"><button class="btn p" onclick="result()">النتيجة النهائية</button><button class="btn" onclick="zero()">${sure?"متأكد؟ اضغط ثاني":"صفّر النقاط"}</button></div></div>`;

@@ -11,9 +11,9 @@ const dots=uniq([...arr("QUOTES").map(q=>q.slice(0,3)),...arr("PHRASES"),...arr(
 const said=uniq([...QURAN.map(([t,w,n])=>["قرآن",t,w,"من سورة "+SURAH[n],"سورة "+SURAH[n]]),...arr("QUOTES"),...SAID_EXTRA,...DOTS_EXTRA.filter(d=>d[0]==="شعر"&&d[2]).map(d=>[...d,POET_HINT[d[2]],""])],x=>x[1]).filter(x=>!SKIP_SAID.some(s=>x[1].includes(s)));
 for(const x of said)if(!x[2]||!x[3]||x[3].includes("undefined"))throw Error("ناقص قائل أو تلميح: "+x[1]);
 for(const w of who)if(w.k.length!==4)throw Error("لازم 4 تلميحات: "+w.a);
-const face=(fam,w,f,r)=>`@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${b64("fonts/"+f)}) format('woff2')${r?";unicode-range:"+r:""}}`;
-const fonts=[face("Tajawal",400,"tajawal-arabic-400-normal.woff2"),face("Tajawal",700,"tajawal-arabic-700-normal.woff2"),face("Tajawal",700,"tajawal-latin-700-normal.woff2","U+0020-007E"),face("Reem Kufi",700,"reem-kufi-arabic-700-normal.woff2"),face("Amiri",700,"amiri-arabic-700-normal.woff2")].join("\n");
-const put={FONTS:fonts,LOGO:"data:image/png;base64,"+b64("icons/logo.png"),WHO:JSON.stringify(who),DOTS:JSON.stringify(dots),SAID:JSON.stringify(said)};
+const face=(fam,w,f)=>`@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${b64("fonts/"+f)}) format('woff2')}`;
+const fonts=[face("Somar",400,"SomarSans-Regular.woff2"),face("Somar",700,"SomarSans-Bold.woff2"),face("Somar",800,"SomarSans-ExtraBold.woff2"),face("Amiri",700,"amiri-arabic-700-normal.woff2")].join("\n");
+const put={FONTS:fonts,LOGO:"data:image/png;base64,"+b64("icons/logo-white.png"),PATTERN:"data:image/png;base64,"+b64("icons/pattern.png"),WHO:JSON.stringify(who),DOTS:JSON.stringify(dots),SAID:JSON.stringify(said)};
 const html=rd("src.html").toString().replace(/\/\*@(\w+)\*\/|@@(\w+)@@/g,(m,a,b)=>{if(!((a||b) in put))throw Error(m);return put[a||b]});
 fs.writeFileSync(path.join(D,"index.html"),html);
 const v=crypto.createHash("sha1").update(html).digest("hex").slice(0,10);
