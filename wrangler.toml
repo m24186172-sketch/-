@@ -1,4 +1,4 @@
-# Cloudflare Pages: انشر مجلد site
+# Cloudflare Pages: ينشر مجلد web (النسخة الخفيفة اللي يبنيها tools/build-web.js من site/index.html)
 name = "athar"
-pages_build_output_dir = "site"
+pages_build_output_dir = "web"
 compatibility_date = "2024-09-23"

@@ -3033,7 +3033,7 @@ function renderWeird(S,B){if(WD.st==="online"){renderNet(S,B);return}const x=dec
  else{const W=WD.ok?O:A;h=`<div class="wdbox${x.img?" ph":""}">${weirdSVG(x)}</div><div class="wdtr">📸 الصورة: <b>${x.t}</b></div><div class="wdres ${WD.ok?"ok":"no"}">${WD.ok?`🎯 ${wdN(O)} كشفه!`:`😂 ${wdN(A)} ضحك عليه!`} <b>+1 لصالح ${wdN(W)}</b><small>${wdN(A)} كان ${WD.lie?"كذّاب 😈":"صادق 🤝"}</small></div>`;
   if(WD.st==="win"){h=`<div class="huge">🏆</div><div class="big">الفايز: <b class="wdnm">${wdN(W)}</b></div>`+h;b=`<button class="btn p" onclick="wdNew()">🔄 مباراة جديدة</button><button class="btn s" onclick="wdSetup()">⚙️ غيّر الأسماء</button>`}
   else b=`<button class="btn p" onclick="wdNext()">➡️ الدور على ${wdN(O)}</button>`}
- S.innerHTML=sc+h;B.innerHTML=b}
+ S.innerHTML=sc+h;B.innerHTML=b;try{const nx=deck[pos+1];if(nx&&nx.img&&!/^data:/.test(nx.img))(new Image()).src=nx.img}catch(e){}}
 
 /* ---------- اللعب أونلاين (غرف ودعوات) عبر ntfy.sh ---------- */
 const NTFY=window.ATHAR_NTFY||"https://ntfy.sh";
